@@ -7,3 +7,5 @@ data/interim/
 reports/baselines/
 reports/evaluation/
 models/
+
+AGENTS.md
