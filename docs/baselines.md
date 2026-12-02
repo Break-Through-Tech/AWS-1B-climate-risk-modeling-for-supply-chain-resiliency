@@ -67,6 +67,18 @@ These come from `src/interim_dataset.py`:
 
 Rows used: 76,566 train, 32,324 validation, and 22,938 test (not scored).
 
+## Real results (shared table, not final)
+
+`src/build_baselines_table.py` adapts the shared classification table
+(`data/processed/model_data_classification.csv`) for this input contract.
+Baselines and LightGBM on that table give validation Macro F1: persistence
+0.517, logistic 0.317, LightGBM 0.314, majority 0.194. LightGBM includes
+`ss_temp_lag1` / `ss_temp_roll30` and drops `year` / `day` /
+`use_for_climatology` (those let trees fit training years; logistic keeps
+them). Per-class metrics, confusion matrices, and SHAP:
+`reports/lightgbm/report.md`. Still pending the open decisions below and
+Members 1–3's fully reconciled dataset.
+
 What this says:
 
 - **Persistence is the bar to beat** (0.517). Ocean temperature anomalies change slowly, so "same as today" is a strong three-month forecast. On validation, persistence got recall 0.56 for cooling, 0.60 for neutral and 0.40 for warming.
@@ -76,6 +88,6 @@ What this says:
 
 ## Open decisions that change these numbers
 
-1. **Number of classes.** The target script on `main` (`notebooks/preprocessing.py`) still produces nine classes, but the agreed plan is three. `CLASSES` in `src/baselines.py` assumes three.
+1. **Number of classes — resolved.** `notebooks/preprocessing.py` and `src/baselines.py` both use the same three classes (`cooling`, `neutral`, `warming`).
 2. **Horizon.** The stand-in uses 90 days. If the team chooses three calendar months, rebuild the table; the baselines don't need changes.
-3. **Missing readings near the target date.** The stand-in uses the first reading within 7 days and otherwise leaves the target blank. On `main`, `notebooks/preprocessing.py` uses the next reading with no limit, so a target can come from a reading months or years later. It also lets training targets cross into validation.
+3. **Missing readings near the target date.** The stand-in uses the first reading within 7 days and otherwise leaves the target blank. On `main`, `notebooks/preprocessing.py` still uses the next reading with no time limit, so a target can come from a reading months or years later. Labels whose source observation falls after the end of their own partition are blanked, so `label_date` does not cross into a later split.
