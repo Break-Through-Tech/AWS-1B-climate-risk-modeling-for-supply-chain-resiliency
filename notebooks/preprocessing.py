@@ -80,6 +80,29 @@ def add_daily_anomalies(df):
     return df
 
 
+def add_history_features(df):
+    """Add per-site ss_temp_lag1 and a 30-day rolling mean (backward only)."""
+    df = df.copy()
+    df["date"] = pd.to_datetime(df["date"], format="%y%m%d")
+    df = df.sort_values(["site_id", "date"], kind="mergesort")
+
+    # Unassigned rows get NaN history instead of sharing one fake site group.
+    assigned = df[df["site_id"].notna()]
+    lag1 = assigned.groupby("site_id")["ss_temp"].shift(1)
+    roll30_values = (
+        assigned.set_index("date")
+        .groupby("site_id")["ss_temp"]
+        .rolling("30D", min_periods=1)
+        .mean()
+        .to_numpy()
+    )
+    roll30 = pd.Series(roll30_values, index=assigned.index)
+
+    df["ss_temp_lag1"] = lag1
+    df["ss_temp_roll30"] = roll30
+    return df.reset_index(drop=True)
+
+
 def split_cutoff(df):
     """The latest target date allowed in each row's partition."""
     return df["split"].map(
@@ -215,7 +238,9 @@ def add_future_monthly_targets(monthly):
 
 def main():
     observations = add_splits(load_observations())
-    daily = add_future_daily_classes(add_daily_anomalies(observations))
+    daily = add_future_daily_classes(
+        add_history_features(add_daily_anomalies(observations))
+    )
     classification = daily.dropna(subset=["target_class"]).copy()
     classification.to_csv(ROOT / "data" / "processed" / "model_data_classification.csv", index=False)
     print(f"Daily classification rows: {len(classification):,}")

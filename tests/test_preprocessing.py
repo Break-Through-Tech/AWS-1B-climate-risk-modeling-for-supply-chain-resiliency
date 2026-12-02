@@ -5,6 +5,7 @@ import pandas as pd
 
 from notebooks.preprocessing import (
     add_future_monthly_targets,
+    add_history_features,
     add_monthly_anomalies,
     aggregate_monthly,
     create_target,
@@ -91,6 +92,71 @@ class MonthlyPreprocessingTest(unittest.TestCase):
         self.assertEqual(result.loc["1994-09-01", "target_ssta"], 1.0)
         self.assertTrue(pd.isna(result.loc["1994-10-01", "target_ssta"]))
         self.assertTrue(pd.isna(result.loc["1994-12-01", "target_ssta"]))
+
+
+class HistoryFeaturesTest(unittest.TestCase):
+    def test_lag1_is_previous_reading_same_site(self):
+        df = pd.DataFrame(
+            {
+                "site_id": ["A", "A", "A", "B", "B"],
+                "date": ["000101", "000105", "000110", "000101", "000102"],
+                "ss_temp": [10.0, 12.0, 14.0, 5.0, 7.0],
+            }
+        )
+        result = add_history_features(df).set_index(["site_id", "date"])
+
+        self.assertTrue(pd.isna(result.loc[("A", "2000-01-01"), "ss_temp_lag1"]))
+        self.assertEqual(result.loc[("A", "2000-01-05"), "ss_temp_lag1"], 10.0)
+        self.assertEqual(result.loc[("A", "2000-01-10"), "ss_temp_lag1"], 12.0)
+        self.assertTrue(pd.isna(result.loc[("B", "2000-01-01"), "ss_temp_lag1"]))
+        self.assertEqual(result.loc[("B", "2000-01-02"), "ss_temp_lag1"], 5.0)
+
+    def test_roll30_uses_only_past_30_days_same_site(self):
+        df = pd.DataFrame(
+            {
+                "site_id": ["A", "A", "A"],
+                "date": ["000101", "000105", "000301"],  # >30-day gap
+                "ss_temp": [10.0, 12.0, 20.0],
+            }
+        )
+        result = add_history_features(df).set_index("date")
+
+        self.assertEqual(result.loc["2000-01-01", "ss_temp_roll30"], 10.0)
+        self.assertEqual(result.loc["2000-01-05", "ss_temp_roll30"], 11.0)
+        # Only its own reading is inside the trailing 30-day window.
+        self.assertEqual(result.loc["2000-03-01", "ss_temp_roll30"], 20.0)
+
+    def test_missing_site_id_keeps_the_row_with_blank_history(self):
+        df = pd.DataFrame(
+            {
+                "site_id": ["A", pd.NA],
+                "date": ["000101", "000101"],
+                "ss_temp": [10.0, 99.0],
+            }
+        )
+        result = add_history_features(df)
+
+        self.assertEqual(len(result), 2)
+        unassigned = result[result["site_id"].isna()].iloc[0]
+        self.assertTrue(pd.isna(unassigned["ss_temp_lag1"]))
+        self.assertTrue(pd.isna(unassigned["ss_temp_roll30"]))
+
+    def test_history_features_do_not_change_row_count_or_existing_columns(self):
+        df = pd.DataFrame(
+            {
+                "site_id": ["A", "A"],
+                "date": ["000101", "000102"],
+                "ss_temp": [10.0, 11.0],
+                "zon_winds": [1.0, 2.0],
+            }
+        )
+        result = add_history_features(df)
+
+        self.assertEqual(len(result), len(df))
+        for column in df.columns:
+            if column == "date":
+                continue  # add_history_features parses date to datetime64.
+            self.assertTrue((result[column].to_numpy() == df[column].to_numpy()).all())
 
 
 if __name__ == "__main__":
