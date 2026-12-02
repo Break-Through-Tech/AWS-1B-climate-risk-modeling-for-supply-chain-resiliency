@@ -5,3 +5,5 @@ __pycache__/
 data/interim/
 reports/baselines/
 models/
+
+AGENTS.md
