@@ -88,9 +88,9 @@
   "area_note": "Temporary 5-degree latitude x 10-degree longitude bins are not buoy IDs.",
   "source_row_note": "Audit source_row is zero-based; source_csv_line includes the CSV header.",
   "created_utc": "2026-11-05T21:25:56.200718+00:00",
-  "source": "C:\\Users\\corte\\OneDrive\\Desktop\\btt-aws1b\\AWS-1B-climate-risk-modeling-for-supply-chain-resiliency\\data\\el_nino_features.csv",
-  "output": "C:\\Users\\corte\\OneDrive\\Desktop\\btt-aws1b\\AWS-1B-climate-risk-modeling-for-supply-chain-resiliency\\data\\el_nino_missing_handled.csv",
-  "fill_log": "C:\\Users\\corte\\OneDrive\\Desktop\\btt-aws1b\\AWS-1B-climate-risk-modeling-for-supply-chain-resiliency\\data\\el_nino_missing_handled_fill_log.csv",
+  "source": "data/el_nino_features.csv",
+  "output": "data/el_nino_missing_handled.csv",
+  "fill_log": "data/el_nino_missing_handled_fill_log.csv",
   "source_sha256": "68df55f034bdded1e33d60d0bec4193cefb2629d8d40d701cb2bb4391276305c",
   "output_sha256": "ea11d1b05d31e74b31cbddb2c38572f117082f0fd0c918797ef44606948d34c1",
   "fill_log_sha256": "a4421fed0796e1988e6768903d22c28d852a9635d8ef5dde5b2f90538eba9885"

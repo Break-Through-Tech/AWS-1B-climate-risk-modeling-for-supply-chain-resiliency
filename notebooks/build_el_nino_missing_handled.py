@@ -234,6 +234,11 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def portable_path(path: Path) -> str:
+    """Repo-relative path, or just the file name for paths outside the repo."""
+    return path.relative_to(ROOT).as_posix() if ROOT in path.parents else path.name
+
+
 def export_dataset(source: Path, output: Path, log_path: Path, report_path: Path,
                    check_notebook: bool = False) -> dict:
     source, output, log_path, report_path = [p.resolve() for p in (source, output, log_path, report_path)]
@@ -261,7 +266,7 @@ def export_dataset(source: Path, output: Path, log_path: Path, report_path: Path
         raise AssertionError("Source file changed during export")
     report["checks"].update(saved_csv_and_log_rechecked=True, source_file_unchanged=True)
     report.update(created_utc=datetime.now(timezone.utc).isoformat(),
-                  source=str(source), output=str(output), fill_log=str(log_path),
+                  source=portable_path(source), output=portable_path(output), fill_log=portable_path(log_path),
                   source_sha256=source_hash, output_sha256=sha256(output), fill_log_sha256=sha256(log_path))
     with report_path.open("x", encoding="utf-8") as handle:
         json.dump(report, handle, indent=2, allow_nan=False)
