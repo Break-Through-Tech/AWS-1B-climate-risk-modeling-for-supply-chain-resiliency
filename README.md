@@ -205,8 +205,6 @@ VS Code
 | Jonathan Cortez | Missingness audit, gap-fill testing, past-only fill dataset |
 | Tejaswi Amatya | Data fetch, climatology/SSTA target, label cutoff, preprocessing integration, NOAA monthly path |
 | Momin Khan | Chronological split, shared modeling table, history features, LightGBM training and evaluation, SHAP |
-| Shivangi Manel | TODO: confirm with team |
-| Ayushi Das | TODO: confirm with team |
 
 ## Current Implementation Workflow
 
@@ -317,7 +315,3 @@ The reported results come from `src/lightgbm_scores.py` (scores) and
 that checks training receipts and upstream review records. It is tested on
 synthetic data but was not used for the reported results. See
 [docs/evaluation.md](docs/evaluation.md).
-
-## License
-
-TODO: confirm with team. No license file has been added yet.
