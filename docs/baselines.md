@@ -81,7 +81,7 @@ Members 1–3's fully reconciled dataset.
 
 What this says:
 
-- **Persistence is the bar to beat** (0.517). Ocean temperature anomalies change slowly, so "same as today" is a strong three-month forecast. On validation, persistence got recall 0.56 for cooling, 0.60 for neutral and 0.40 for warming.
+- **Persistence is the bar to beat** (0.517). Ocean temperature anomalies change slowly, so "same as today" is a strong three-month forecast. On validation, persistence got recall 0.56 for cooling, 0.60 for neutral and 0.41 for warming.
 - **Logistic regression loses on validation** even though it does slightly better on training. It is weakest on warming (F1 0.21 vs 0.38 for persistence).
 - **The strongest regularization tested scored best.** More regularization kept helping, and C = 1e-5 is the edge of the grid. With SSTA history alone, logistic regression scores 0.50. This suggests the raw weather columns teach era- and site-specific patterns that don't carry forward. For example, humidity is missing before 1989, and air temperature levels differ by site. Members 3 and 5 should test anomaly or within-site versions of these features.
 - **Validation (1995–96) has far more cooling than training** (La Niña conditions). Some of the drop from training to validation is distribution shift, not overfitting.
