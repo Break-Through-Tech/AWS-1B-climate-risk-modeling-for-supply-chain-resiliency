@@ -15,14 +15,14 @@ from src.noaa_climatology import build_buoy_baseline
 
 
 def create_target(ssta):
-    """Convert an SSTA into El Niño, neutral, or La Niña."""
+    """Convert an SSTA into warming (>= 0.5), neutral (> -0.5), or cooling."""
     if pd.isna(ssta):
         return pd.NA
     if ssta >= 0.5:
-        return "el_nino"
+        return "warming"
     if ssta > -0.5:
         return "neutral"
-    return "la_nina"
+    return "cooling"
 
 
 def load_observations(raw_path=RAW_PATH, assignment_path=ASSIGN_PATH):
