@@ -14,10 +14,14 @@ from notebooks.preprocessing import (
 
 class MonthlyPreprocessingTest(unittest.TestCase):
     def test_three_class_thresholds(self):
-        self.assertEqual(create_target(0.5), "el_nino")
+        self.assertEqual(create_target(0.5), "warming")
         self.assertEqual(create_target(0.0), "neutral")
-        self.assertEqual(create_target(-0.5), "la_nina")
+        self.assertEqual(create_target(-0.5), "cooling")
         self.assertTrue(pd.isna(create_target(float("nan"))))
+
+    def test_create_target_uses_only_the_shared_vocabulary(self):
+        labels = {create_target(value / 10) for value in range(-30, 31)}
+        self.assertEqual(labels, {"warming", "neutral", "cooling"})
 
     def test_month_encoding_wraps_december_to_january(self):
         observations = pd.DataFrame(

@@ -1,5 +1,16 @@
 # Evaluate saved forecasts and explain LightGBM
 
+## What we actually ran
+
+The reported results deviate from the protocol below:
+
+- **Horizon:** 3 calendar months, not 90 days.
+- **Label gap:** no limit on how late the labeling reading can be, not 7 days.
+- **Model selection:** settings were chosen on the 1995–96 validation split, not on three expanding CV folds.
+- **Tooling:** `src/lightgbm_scores.py` and `src/explain_lightgbm_quick.py`, not the manifest path.
+
+The 1997–98 test block has not been scored. The rest of this guide is the stricter protocol, recommended as the future approach.
+
 The evaluation commands consume saved predictions. They check shared truth, target dates, fitting populations, probabilities, and artifact provenance before publishing a comparison. They do not train a project model, fix an upstream dataset, or choose new hyperparameters.
 
 This guide documents the implemented input contracts, validation checks, and final-test gate. Passing synthetic checks establishes software readiness; project results require actual data, training artifacts, and upstream evidence. This implementation depends on the baseline module introduced by PR #25. Its existing scorer is reused; its current requested-date-only training filter is not reused as the evaluation eligibility rule.
