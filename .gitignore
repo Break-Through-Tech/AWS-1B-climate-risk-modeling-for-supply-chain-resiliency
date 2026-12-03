@@ -6,6 +6,7 @@ __pycache__/
 data/interim/
 reports/baselines/
 reports/evaluation/
-models/
+models/*
+!models/lightgbm_classifier.txt
 
 AGENTS.md
