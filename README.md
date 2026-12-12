@@ -162,9 +162,6 @@ pip install -r requirements.txt
 VS Code
 
 ### Team
-
-_Roles and assignments to be defined in the September scoping document._
-
 - Taniya Agrawal
 - Tejaswi Amatya
 - Jonathan Cortez
