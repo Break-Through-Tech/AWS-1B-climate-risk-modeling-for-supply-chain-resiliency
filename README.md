@@ -165,11 +165,13 @@ VS Code
 
 _Roles and assignments to be defined in the September scoping document._
 
-Tina Zeng
-Tejaswi Amatya
-Jonathan Cortez
-Ayushi Das
-Shivangi Manel
+- Taniya Agrawal
+- Tejaswi Amatya
+- Jonathan Cortez
+- Ayushi Das
+- Momim Khan
+- Shivangi Manel
+- Tina Zeng
 
 ## Current Implementation Workflow
 
